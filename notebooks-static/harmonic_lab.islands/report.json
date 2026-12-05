@@ -1,0 +1,1 @@
+[{"arg_types":["Int64","Int64"],"bonds":["damping","freq"],"cells":[{"id":"bb000006-0000-4000-8000-000000000006","ok":true}],"fallback_kind":null,"judgement":"island","oracle_samples":5,"oracle_skipped":null,"reasons":[]}]
