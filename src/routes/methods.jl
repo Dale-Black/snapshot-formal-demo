@@ -20,13 +20,13 @@ theme = "formal-dark" """, lang=:toml)),
                     CodeBlock("app.jl", """using Therapy
 
 app = App(
-    routes_dir     = "src/routes",
+    routes_dir = "src/routes",
     components_dir = "src/components",
-    title          = "ACME Research Lab (Demo)",
-    layout         = :Layout,
-    output_dir     = "dist",
-    tailwind       = false,
-    base_path      = get(ENV, "SNAPSHOT_BASE_PATH", ""),
+    title = "ACME Research Lab (Demo)",
+    layout = :Layout,
+    output_dir = "dist",
+    tailwind = false,
+    base_path = get(ENV, "SNAPSHOT_BASE_PATH", ""),
 )
 
 Therapy.staticfiles(app, "notebooks-static", "notebooks-static")
@@ -42,18 +42,19 @@ Therapy.run(app)""", lang=:julia)))),
                         H3(:class => "fm-serif text-lg font-semibold text-base-content", "Direct Native Fragment Embed"),
                         P(:class => "text-xs sm:text-sm text-base-content/65 leading-relaxed",
                             "Pre-export a Pluto notebook into notebooks-static/ and mount its fragment directly into your Therapy route. Inherits Formal Dark / Formal Light automatically.")),
-                    CodeBlock("Export once + mount in src/routes/index.jl", """# 1. Export fragment + WasmGC assets once:
+                    CodeBlock("Export once + mount in src/routes/index.jl", """# 1. Export fragment + WasmGC assets once
 using Snapshot
+
 Snapshot.export_notebook(
     "notebooks/harmonic_lab.jl";
-    output_dir            = "notebooks-static",
-    fragment              = true,
+    output_dir = "notebooks-static",
+    fragment = true,
     fragment_dependencies = :host,
-    assets_base           = "__PI_ASSETS_BASE__",
-    theme_picker          = false,
+    assets_base = "__PI_ASSETS_BASE__",
+    theme_picker = false,
 )
 
-# 2. Mount directly in any Therapy.jl route (zero iframe):
+# 2. Mount directly in a Therapy.jl route (zero iframe)
 path = "notebooks-static/harmonic_lab.fragment.html"
 frag = replace(
     read(path, String),

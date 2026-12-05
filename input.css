@@ -149,6 +149,21 @@
     border-color: color-mix(in oklab, var(--color-primary) 75%, var(--color-base-300));
     background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
   }
+  .fm-nav-link {
+    border: 1px solid transparent;
+    color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .fm-nav-link:hover {
+    color: var(--color-base-content);
+    background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  }
+  .fm-nav-link[aria-current="page"] {
+    color: var(--color-base-content);
+    background: color-mix(in oklab, var(--color-primary) 16%, transparent);
+    border-color: color-mix(in oklab, var(--color-primary) 42%, transparent);
+    font-weight: 600;
+  }
   .fm-code-card {
     background: var(--code-bg);
     border: 1px solid var(--code-border);

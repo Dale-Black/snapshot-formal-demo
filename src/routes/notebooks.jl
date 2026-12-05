@@ -3,38 +3,38 @@ const _BASE = get(ENV, "SNAPSHOT_BASE_PATH", "")
 const _REMOTE_NOTEBOOKS = [
     (
         id = "demo",
-        tag = "Remote Iframe · WasmGC",
+        tag = "WasmGC Slider",
         title = "Signal & Slider Playground",
         url = "https://dale-black.snapshot.show/snapshot-demo/demo/",
-        summary = "Interactive Pluto slider notebook hosted in Dale-Black/snapshot-demo and embedded via iframe."
+        summary = "Interactive Pluto slider notebook hosted in Dale-Black/snapshot-demo and embedded via iframe.",
     ),
     (
         id = "combine",
-        tag = "Remote Iframe · Multi-Bind",
+        tag = "Multi-Bind",
         title = "Combined Widget Controls",
         url = "https://dale-black.snapshot.show/snapshot-demo/combine-widget/",
-        summary = "PlutoUI combine controls driving multiple dependent Julia cells from another repository."
+        summary = "PlutoUI combine controls driving multiple dependent Julia cells from another repository.",
     ),
     (
         id = "two-groups",
-        tag = "Remote Iframe · Statistics",
+        tag = "Statistics",
         title = "Two-Group Comparison",
         url = "https://dale-black.snapshot.show/snapshot-demo/two-groups/",
-        summary = "Interactive group-difference analysis published on snapshot.show and mounted remotely."
+        summary = "Interactive group-difference analysis published on snapshot.show and mounted remotely.",
     ),
     (
         id = "static-report",
-        tag = "Remote Iframe · Report",
+        tag = "Static Report",
         title = "Static Publication Report",
         url = "https://dale-black.snapshot.show/snapshot-demo/static-report/",
-        summary = "Formatted scientific report exported alongside interactive notebooks through Snapshot.jl."
+        summary = "Formatted scientific report exported alongside interactive notebooks through Snapshot.jl.",
     ),
     (
         id = "mit-course",
-        tag = "Remote Iframe · 24 Lessons",
+        tag = "24 Lessons",
         title = "MIT 18.S191 Computational Thinking",
         url = "https://dale-black.snapshot.show/snapshot-computational-thinking/",
-        summary = "Full 24-lesson university course hosted on snapshot.show with collapsible chapter navigation."
+        summary = "Full 24-lesson university course hosted on snapshot.show with collapsible chapter navigation.",
     ),
 ]
 
@@ -97,26 +97,6 @@ function Notebooks()
             Div(:class => "fm-panel fm-native-host px-5 sm:px-7 py-5 overflow-x-clip",
                 native_frag === nothing ?
                     P(:class => "text-sm text-base-content/60", "Native notebook fragment missing.") :
-                    RawHtml(native_frag))),
-
-        RawHtml("""<script>(function(){
-var btns=document.querySelectorAll('.fm-nb-btn');
-var frame=document.getElementById('fm-nb-frame');
-var heading=document.getElementById('fm-nb-heading');
-var urlLabel=document.getElementById('fm-nb-url-label');
-var openLink=document.getElementById('fm-nb-open');
-btns.forEach(function(btn){
-  btn.addEventListener('click',function(){
-    var url=btn.getAttribute('data-nb-url');
-    var title=btn.getAttribute('data-nb-title');
-    btns.forEach(function(b){b.classList.remove('active');});
-    btn.classList.add('active');
-    if(frame){frame.src=url;frame.title=title;}
-    if(heading){heading.textContent=title;}
-    if(urlLabel){urlLabel.textContent=url;}
-    if(openLink){openLink.href=url;}
-  });
-});
-})();</script>"""))
+                    RawHtml(native_frag))))
 end
 Notebooks

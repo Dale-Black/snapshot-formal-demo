@@ -16,9 +16,9 @@ function Layout(children...; title="ACME Research Lab (Demo)")
                             Span(:class => "fm-serif text-lg font-semibold text-base-content tracking-tight", "ACME Research Lab"),
                             Span(:class => "fm-mono text-[10px] uppercase tracking-[0.16em] text-base-content/50 hidden sm:inline", "Formal Dark Demo Portal"))),
                     Nav(:class => "flex items-center gap-1 sm:gap-1.5",
-                        A(:href => "$(_BASE)/", :class => "btn btn-ghost btn-sm font-medium", "Overview"),
-                        A(:href => "$(_BASE)/notebooks", :class => "btn btn-ghost btn-sm font-medium", "Notebooks"),
-                        A(:href => "$(_BASE)/methods", :class => "btn btn-ghost btn-sm font-medium hidden sm:inline-flex", "Methods"),
+                        A(:href => "$(_BASE)/", Symbol("data-fm-nav") => "overview", :class => "fm-nav-link btn btn-ghost btn-sm font-medium", "Overview"),
+                        A(:href => "$(_BASE)/notebooks", Symbol("data-fm-nav") => "notebooks", :class => "fm-nav-link btn btn-ghost btn-sm font-medium", "Notebooks"),
+                        A(:href => "$(_BASE)/methods", Symbol("data-fm-nav") => "methods", :class => "fm-nav-link btn btn-ghost btn-sm font-medium hidden sm:inline-flex", "Methods"),
                         A(:href => _REMOTE_NOTEBOOK_URL, :target => "_blank", :rel => "noopener",
                             :class => "btn btn-primary btn-sm hidden md:inline-flex", "Uploaded Notebook ↗"),
                         RawHtml("""<button id="fm-theme-toggle" type="button" class="btn btn-ghost btn-sm btn-square border border-base-300" title="Switch Formal Dark / Formal Light" aria-label="Toggle color theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>""")))),
@@ -32,22 +32,71 @@ function Layout(children...; title="ACME Research Lab (Demo)")
                         A(:href => _REMOTE_NOTEBOOK_URL, :target => "_blank", :rel => "noopener", :class => "hover:text-primary transition-colors", "Remote Notebook ↗"),
                         A(:href => "https://snapshot.show/examples", :target => "_blank", :rel => "noopener", :class => "hover:text-primary transition-colors", "Snapshot.show ↗"))))),
         RawHtml("""<script>(function(){
-var b=document.getElementById('fm-theme-toggle');
-if(b)b.addEventListener('click',function(){
-  var cur=document.documentElement.getAttribute('data-theme')||'formal-dark';
-  var nxt=(cur==='formal-dark')?'formal-light':'formal-dark';
-  document.documentElement.setAttribute('data-theme',nxt);
-  try{localStorage.setItem('acme-formal-theme',nxt);}catch(e){}
-});
-document.addEventListener('click',function(e){
-  var btn=e.target&&e.target.closest?e.target.closest('.fm-copy-btn'):null;
-  if(!btn)return;
-  var txt=btn.getAttribute('data-copy')||'';
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){
-      btn.textContent='Copied';
-      setTimeout(function(){btn.textContent='Copy';},1400);
+if(window.__fmLayoutBound)return;
+window.__fmLayoutBound=true;
+function normPath(p){
+  p=(p||'/').replace(/\\/index\\.html\$/,'');
+  while(p.length>1&&p.endsWith('/'))p=p.slice(0,-1);
+  return p||'/';
+}
+function syncNav(){
+  var cur=normPath(location.pathname);
+  var links=document.querySelectorAll('.fm-nav-link');
+  var matched=false;
+  links.forEach(function(a){
+    var href=normPath(new URL(a.getAttribute('href'),location.origin).pathname);
+    if(cur===href){a.setAttribute('aria-current','page');matched=true;}
+    else{a.removeAttribute('aria-current');}
+  });
+  if(!matched){
+    links.forEach(function(a){
+      var key=a.getAttribute('data-fm-nav');
+      if(key==='notebooks'&&cur.indexOf('/notebooks')!==-1)a.setAttribute('aria-current','page');
+      else if(key==='methods'&&cur.indexOf('/methods')!==-1)a.setAttribute('aria-current','page');
+      else if(key==='overview'&&cur.indexOf('/notebooks')===-1&&cur.indexOf('/methods')===-1)a.setAttribute('aria-current','page');
     });
+  }
+}
+syncNav();
+window.addEventListener('therapy:after-swap',syncNav);
+window.addEventListener('popstate',syncNav);
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var themeBtn=t.closest('#fm-theme-toggle');
+  if(themeBtn){
+    var cur=document.documentElement.getAttribute('data-theme')||'formal-dark';
+    var nxt=(cur==='formal-dark')?'formal-light':'formal-dark';
+    document.documentElement.setAttribute('data-theme',nxt);
+    try{localStorage.setItem('acme-formal-theme',nxt);}catch(err){}
+    return;
+  }
+  var copyBtn=t.closest('.fm-copy-btn');
+  if(copyBtn){
+    var txt=copyBtn.getAttribute('data-copy')||'';
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        copyBtn.textContent='Copied';
+        setTimeout(function(){copyBtn.textContent='Copy';},1400);
+      });
+    }
+    return;
+  }
+  var nbBtn=t.closest('.fm-nb-btn');
+  if(nbBtn){
+    var url=nbBtn.getAttribute('data-nb-url');
+    var title=nbBtn.getAttribute('data-nb-title');
+    document.querySelectorAll('.fm-nb-btn').forEach(function(b){b.classList.remove('active');});
+    nbBtn.classList.add('active');
+    var frame=document.getElementById('fm-nb-frame');
+    var heading=document.getElementById('fm-nb-heading');
+    var urlLabel=document.getElementById('fm-nb-url-label');
+    var openLink=document.getElementById('fm-nb-open');
+    if(frame&&url){frame.setAttribute('src',url);frame.setAttribute('title',title||'Live notebook');}
+    if(heading&&title){heading.textContent=title;}
+    if(urlLabel&&url){urlLabel.textContent=url;}
+    if(openLink&&url){openLink.setAttribute('href',url);}
+    return;
   }
 });
 })();</script>"""),
